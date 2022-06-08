@@ -1,0 +1,12 @@
+The project contains unit, integration, and end-to-end tests. The testing framework [pytest](https://docs.pytest.org/en/7.1.x/) was used in conjunction with the [pytest-django](https://pytest-django.readthedocs.io/en/latest/) plugin. The reason that pytest was chosen is its great readability and performance.
+
+Tests can be found in dedicated folders in the Django apps `input` and `user`, as well as the `scheduling` package. Because of the relatively big project size, it was not feasible to provide an extensive test suite. Instead, ~50 tests punctually test important functionality. For example, unit tests for classes involved in the scheduling process can be found under [assessment-scheduler/backend/schedule/scheduling/tests/unit](https://github.com/JokusPokus/assessment-scheduler/tree/main/backend/schedule/scheduling/tests/unit). On the author's machine, all 41 unit tests run in under 1 second. All kinds of database access are mocked out to increase performance and enable fine-grained, isolated testing of particular classes or methods.
+
+Examples of integration tests can be found under [assessment-scheduler/backend/schedule/scheduling/tests/integration/test_workload_calculator.py](https://github.com/JokusPokus/assessment-scheduler/blob/main/backend/schedule/scheduling/tests/integration/test_workload_calculator.py). Here, the collaboration between the `WorkloadCalculator` class and the database is tested.
+
+End-to-end tests (in which the Django testing client takes over the role of the frontend by sending HTTP requests) are provided under [assessment-scheduler/backend/input/tests/acceptance/test_sheet_validation.py](https://github.com/JokusPokus/assessment-scheduler/blob/main/backend/input/tests/acceptance/test_sheet_validation.py) and [assessment-scheduler/backend/user/tests/acceptance/test_auth.py](https://github.com/JokusPokus/assessment-scheduler/blob/main/backend/user/tests/acceptance/test_auth.py). 
+
+Further tests that need to be added include:
+* Integration and acceptance tests for the scheduling algorithms for different scheduling tasks - e.g., a trivial example, a computation-heavy example, an example that only has one feasible solution, and examples of unfeasible inputs (for various reasons)
+* Formatting tests for the file outputs
+* Performance tests
