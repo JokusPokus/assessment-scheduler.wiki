@@ -1,4 +1,4 @@
-Cyber Security concerns have been part of the development process. 
+Cyber Security concerns have been part of the entire development process. 
 
 Since the assessment scheduler is not publicly accessible, it is highly unlikely that an untrusted user gains access. This is reinforced by strict password requirements, such as a minimal length of 15 characters. 
 
