@@ -2,7 +2,7 @@ This subpage deals with all things related to the actual scheduling process. Sec
 
 ## 1. Scheduling problem
 
-### Context and configuration
+### 1.1. Context and configuration
 
 At CODE University, there is one regular oral assessment phase per semester. An assessment phase contains a number of oral exams. Each oral exam has the following defining attributes:
 * A module
@@ -28,7 +28,7 @@ Exams are scheduled in blocks (usually with a duration of 3 hours) that may star
     |   20 min exam   |
     +-----------------+
 
-### 1.1. Input
+### 1.2. Input
 
 The module, assessor, and student of each exam are known inputs to the scheduling problem because they are determined simply by module sign-ups prior to the scheduling process.
 
@@ -36,7 +36,7 @@ Furthermore, all assessors and helpers are required to specify the block slots t
 
 The duration of an exam is determined by the module and the exam type ("standard" or "alternative"). These module-specific durations may change between assessment phases.
 
-### 1.2. Objective/Output  
+### 1.3. Objective/Output  
 
 The objective of the scheduling process is to assign precisely one helper and a start time (the end time is trivially determined by start time and exam length) to each exam - subject to various hard constraints, where any single violation makes a solution invalid:
 
@@ -58,9 +58,62 @@ The following soft constraints are considered:
 
 To solve the scheduling problem, a Python package `scheduling` was created. It contains the following modules:
 
+| Module name  | Tasks |
+| ------------- | ------------- |
+| `schedulers`  | Management and orchestration of the scheduling process  |
+| `input_collectors`  | Input collection to working memory for scheduling purposes  |
+| `evaluators`  | Feasibility and quality evaluation of schedules  |
+| `algorithms/base`  | Abstract base class for algorithm implementations  |
+| `algorithms/random`  | Utility classes for pseudo-random initialization  |
+| `algorithms/back_tracking`  | Implementation of back-tracking algorithm for construction of initial solutions  |
+| `algorithms/tabu_search`  | Implementation of the Tabu Search (TS) meta heuristic for schedule optimization  |
+| `helpers`  | Assignment of helpers to complete schedules  |
+| `output_writers`  | Conversion of in-memory schedule to useful output formats  |
 
+The class design is based on clean code principles, such as maintainability and extensibility. For example, some interfaces and requirements are defined in the form of abstract base classes (like `ConflictSearch` in `evaluators.py` or `BaseAlgorithm` in `algorithms/base.py`). Other classes extend these abstract base classes with concrete implementations. This allows for dependency inversion in the classes that make use of, e.g., a concrete algorithm class: rather than instantiating a `TabuSearch` instance, the `Scheduler` class in `schedulers.py` excepts any class that has inherited from `BaseAlgorithm` - and is therefore guaranteed to possess a `run` method.
+
+Such a design makes it easy to extend the system by implementing further children of the abstract base classes (e.g., an `AntOptimizationAlgorithm`). Moreover, it makes the code more testable, as dependencies can easily be mocked out. 
 
 ## 3. Algorithms
+
+### Back-Tracking
+
+In the first step, an initial partial solution is constructed using a back-tracking algorithm guided by heuristics. The solution is partial in the sense that only blocks are assigned to time slots and assessors according to the assessor availabilities and workloads. In such a solution, it is guaranteed that all the assessor's exams can be fitted into the assigned blocks (as the number of blocks is based on the calculated workloads). It is also guaranteed that no time slot contains more blocks than the number of helpers available for that time slot. 
+
+The relatively small problem scope allows for an exhaustive search. Hence, a failure in finding an initial solution implies that the availability input is not sufficient and no valid solution exists. 
+
+Note that the design of the back-tracking algorithm guarantees that H1 and H2 are not violated.
+
+### Exam assignment
+
+In the second step, the partial solution from the back-tracking step is completed by "filling" the assigned blocks with exams that correspond to the respective block's assessor. This happens in a way that eliminates any potential violation of H3 and S4. 
+
+All remaining constraints (H4, S1, S2, S3) represent scheduling conflicts from the perspective of the student. Until this point, none of these constraints are guaranteed to be satisfied. 
+
+### Tabu Search
+
+In the third step, the initial solution obtained in the previous steps is taken as a starting point in a neighborhood space that is explored using the tabu search metaheuristic.  
+
+The selection of a suitable evaluation function is crucial. In this implementation, a penalty is calculated for a given schedule by counting the violations of the constraints H4, S1, S2, and S3. Each violation is multiplied with a constrained-specific penalty (e.g., 100 units for an S1 violation, 1 unit for an S3 violation) and all values are summed up. The objective of the tabu search algorithm is to find a schedule with minimal penalty.
+
+How is the solution space explored? Two different neighborhood relations are defined (based on swapping entire blocks or single exams, respectively) (see [here](https://github.com/JokusPokus/assessment-scheduler/blob/7f95b4f0257af11480b2caacd4d84114e9ec308c/backend/schedule/scheduling/algorithms/tabu_search.py#L168) and [here](https://github.com/JokusPokus/assessment-scheduler/blob/7f95b4f0257af11480b2caacd4d84114e9ec308c/backend/schedule/scheduling/algorithms/tabu_search.py#L251)). Each search step involves a diversification phase and an intensification phase. 
+
+In the diversification phase, the most conflictive block is swapped with other blocks of the same assessor (note that this assures that no violations of H1, H2, H3, or S4 can be introduced). This leads to a relatively big change in the solution space. 
+
+Next, for each of the "block neighbors", an intensification phase takes place. First, an empty tabu list is initialized. The most conflictive student is determined and one of their exams is swapped with other exams of the same module and assessor (note that this assures that no violations of H1, H2, H3, or S4 can be introduced). All resulting "exam neighbors" are evaluated. 
+
+Starting with the best candidate, the following procedure is applied:
+1. Is the swapped exam that lead to this candidate on the tabu list? If not, pick this candidate and add the swapped exam to the tabu list. Skip steps 2 and 3.
+2. If it is on the tabu list: Is the candidate's penalty the absolutely lowest penalty found so far? If yes, the so-called aspiration criterion is met and the tabu list can be ignored.
+3. If it is not the absolutely best candidate found so far: Consider the next-best candidate and jump to step 1.
+   
+The candidate that emerges from that procedure is taken as a starting point for the next iteration of the intensification phase. In fact, the intensification procedure is repeated until a termination criterion is met, always based on the best "exam neighbor" from the previous step. 
+
+The best solution for the block neighbor is recorded and compared against the best solutions resulting from the other block neighbors. The complete diversification-intensification process is repeated with the best solution found in the previous iteration until a global termination criterion is met.
+
+
+
+
 
 ## 4. Data Structures
 
