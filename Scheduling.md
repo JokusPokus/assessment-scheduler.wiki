@@ -123,3 +123,39 @@ A similar consideration took place for the internal representation of a schedule
 
 ## 5. Evaluation
 
+A basic evaluation of the chain of algorithms was conducted on the basis of real-life data. With the help of the CODE staff member responsible for assessment scheduling, an actual exam list for the first scheduling window of a previous assessment phase, actual exam durations based on the modules, and plausibly estimated assessor and helper availabilities were used as input. The algorithm suite was run 20 times on the author's machine. The resulting penalties and durations are reported here:
+
+| Run #  | Penalty | Duration in seconds  |
+| ------------- | ------------- | ------------- |
+| 1 | 6 | 120 |
+| 2 | 6 | 169 |
+| 3 | 8 | 128 |
+| 4 | 5 | 165 |
+| 5 | 4 | 164 |
+| 6 | 5 | 135 |
+| 7 | 5 | 102 |
+| 8 | 4 | 143 |
+| 9 * | 770 | 1 |
+| 10 | 6 | 154 |
+| 11 | 6 | 103 |
+| 12 | 5 | 121 |
+| 13 | 4 | 103 |
+| 14 | 5 | 126 |
+| 15 | 5 | 139 |
+| 16 | 3 | 238 |
+| 17 | 6 | 139 |
+| 18 | 5 | 150 |
+| 19 | 5 | 132 |
+| 20 | 3 | 141 |
+
+\* considered outlier
+
+**Average penalty (without outlier): 5**
+
+**Average time (without outlier): 141 s**
+
+Given that the scheduling process currently takes weeks rather than minutes, the durations seem absolutely acceptable. The penalties show that on no occasion but outlier #9 a student would have two exams on the same day, which already seems to be a great improvement (judging from personal experience). Moreover, some of the settings (such as relatively restrictive termination criteria) could be changed in favor of solution quality, thus sacrificing a bit of the not-so-important resource time.
+
+The outlier run #9 shows that the algorithm needs to be made even more robust to corner cases. For example, if the most conflictive block is also its assessor's only block, the `BlockNeighborhood` will be empty and the search will stop. In practice, this is not really relevant because the process can just be triggered again. However, this case can easily be dealt with in the next project iteration.
+ 
+To make more sense of the evaluation data, the next step would be to compare them to previous results of manual scheduling. The data is already available to the author, but for time reasons, it was not possible to implement the evaluation of a CSV schedule (as opposed to an in-memory `Schedule` object) yet. 
