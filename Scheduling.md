@@ -111,6 +111,10 @@ The candidate that emerges from that procedure is taken as a starting point for 
 
 The best solution for the block neighbor is recorded and compared against the best solutions resulting from the other block neighbors. The complete diversification-intensification process is repeated with the best solution found in the previous iteration until a global termination criterion is met.
 
+### Helper assignment
+
+Finally, the random helper assignment completes the scheduling process. Of course, only helpers available for a block's time slot are assigned. However, since the back-tracking step considers the number of available helpers for a slot as an upper bound for the number of blocks scheduled in that slot, the helper assignment becomes rather trivial.  
+
 ## 4. Data Structures
 
 In this section, the reader's attention is drawn to some exemplary choices of data structures that facilitate the algorithms.
