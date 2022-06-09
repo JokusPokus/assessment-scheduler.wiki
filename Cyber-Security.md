@@ -8,6 +8,6 @@ As an example of a clear distinction between service account privileges, conside
 
 For user authentication, JavaScript Web Tokens (JWT) are in place. The access and refresh token lifetimes are set to 1 hour and 7 days, respectively. Any request to the API needs to provide a valid access token - otherwise, it is rejected with an authentication error.
 
-Further cyber security measures that could be implemented include logging of login attempts and anomaly detection, as well as the creation of security plans and onboarding guides for potential new developers.
-
 Sensitive data, namely information about assessments to be scheduled, are stored in the database and the cloud storage bucket. Both components are subject to strict access limitations. The database cannot be accessed from outside the cloud boundary and is exposed only to the CloudRun and CloudBuild service accounts.
+
+Further cyber security measures that could be implemented include logging of login attempts and anomaly detection, as well as the creation of security plans and onboarding guides for potential new developers.
