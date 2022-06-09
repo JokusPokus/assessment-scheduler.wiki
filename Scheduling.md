@@ -111,11 +111,15 @@ The candidate that emerges from that procedure is taken as a starting point for 
 
 The best solution for the block neighbor is recorded and compared against the best solutions resulting from the other block neighbors. The complete diversification-intensification process is repeated with the best solution found in the previous iteration until a global termination criterion is met.
 
-
-
-
-
 ## 4. Data Structures
+
+In this section, the reader's attention is drawn to some exemplary choices of data structures that facilitate the algorithms.
+
+First, the tabu list is implemented as a FIFO queue with a limited size of n. Since any entry is deleted after n new entries have been recorded, using a queue is the most efficient choice with O(1) time complexity for appending and deleting entries. One could have used a regular list, but appending and deleting elements at the beginning of a list has a time complexity of O(N) (N being the list's size). 
+
+Second, the neighborhood structures are defined by extending the native `UserList` class. This means that their behavior is almost identical to Python lists, while it can be conveniently extended. For example, a method was added to populate the neighborhood. Using such a setup increases readability.
+
+A similar consideration took place for the internal representation of a schedule: The `Schedule` class in `schedules.py` inherits from the native `UserDict` class and can thus be treated as a Python dictionary. 
 
 ## 5. Evaluation
 
